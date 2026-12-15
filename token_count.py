@@ -1,43 +1,35 @@
-"""Token counting utility for OpenAI models."""
+"""Small helpers for counting tokens with tiktoken.
+
+Token counts differ between model families, so treat these as a yardstick for
+comparing *inputs* (raw HTML vs. parsed text vs. Markdown), not as an exact
+bill for any one model.
+"""
+
+from functools import cache
 
 import tiktoken
 
+DEFAULT_ENCODING = "o200k_base"  # used by GPT-4o, GPT-4.1, o-series and newer OpenAI models
 
-class TokenCount:
-    """A class to count tokens for OpenAI models using tiktoken."""
-    
-    def __init__(self, model_name="gpt-4o-turbo"):
-        """Initialize the TokenCount with a specific model.
-        
-        Args:
-            model_name: The name of the OpenAI model for token counting
-        """
-        self.model_name = model_name
-        # Map model names to their encoding names
-        encoding_name = self._get_encoding_for_model(model_name)
-        self.encoding = tiktoken.get_encoding(encoding_name)
-    
-    def _get_encoding_for_model(self, model_name):
-        """Get the appropriate encoding for the model."""
-        # Handle different model name variations
-        if "gpt-4" in model_name:
-            return "cl100k_base"  # GPT-4 uses this encoding
-        elif "gpt-3.5" in model_name:
-            return "cl100k_base"  # GPT-3.5-turbo also uses this
-        else:
-            # Default to cl100k_base for most modern models
-            return "cl100k_base"
-    
-    def num_tokens_from_string(self, text):
-        """Count the number of tokens in a text string.
-        
-        Args:
-            text: The text to count tokens for
-            
-        Returns:
-            The number of tokens in the text
-        """
-        if not text:
-            return 0
-        tokens = self.encoding.encode(text)
-        return len(tokens)
+
+@cache
+def get_encoding(model: str | None = None) -> tiktoken.Encoding:
+    """Return the tiktoken encoding for ``model``, or the modern default.
+
+    Unknown model names fall back to ``o200k_base`` instead of raising.
+    """
+    if model is None:
+        return tiktoken.get_encoding(DEFAULT_ENCODING)
+    try:
+        return tiktoken.encoding_for_model(model)
+    except KeyError:
+        return tiktoken.get_encoding(DEFAULT_ENCODING)
+
+
+def count_tokens(text: str, model: str | None = None) -> int:
+    """Count the tokens in ``text``. Empty or ``None`` text counts as 0."""
+    if not text:
+        return 0
+    # disallowed_special=() lets us count arbitrary web text that happens to
+    # contain strings like "<|endoftext|>" without tiktoken raising.
+    return len(get_encoding(model).encode(text, disallowed_special=()))

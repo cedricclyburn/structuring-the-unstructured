@@ -184,6 +184,12 @@ exports/
 # Streamlit
 .streamlit/secrets.toml
 
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment (copy .env.example to .env)
+!.env.example
+
 # Large files
 *.pdf
 *.docx
@@ -193,8 +199,8 @@ exports/
 *.tar
 *.gz
 
-# Keep test files
-!tests/*.pdf
-!tests/*.docx
-!tests/*.pptx
-!tests/*.xlsx
+# Keep the sample documents
+!data/*.pdf
+!data/*.docx
+!data/*.pptx
+!data/*.xlsx
