@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      # Lightweight checks only: the full dependency set pulls in PyTorch and
+      # Docling's models, which is too heavy to run on every push.
+      - name: Lint
+        run: uvx ruff check .
+      - name: Format
+        run: uvx ruff format --check .
+      - name: Notebooks have no outputs
+        run: uvx nbstripout --verify *.ipynb
+      - name: Lockfile is up to date
+        run: uv lock --check
+      - name: Unit tests
+        run: uv run --no-project --with pytest --with tiktoken pytest

@@ -1,0 +1,57 @@
+[project]
+name = "structuring-the-unstructured"
+version = "2.0.0"
+description = "Turn PDFs, slides, spreadsheets, and web pages into AI-ready data with Docling."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    # Document processing. The [vlm] extra brings the inline vision-language
+    # model runtime used by the VLM pipeline (7) and structured extraction (8).
+    "docling[vlm]>=2.159.0",
+    # Token counting for notebook 0
+    "tiktoken>=0.14.0",
+    "beautifulsoup4>=4.13.0",
+    "requests>=2.32.0",
+    "pandas>=2.2.0",
+    # RAG (notebook 5 + Streamlit app)
+    "langchain-core>=1.9.0",
+    "langchain-docling>=3.0.0",
+    "langchain-huggingface>=1.3.0",
+    "langchain-milvus>=0.4.0",
+    "langchain-openai>=1.8.0",
+    "pymilvus[milvus-lite]>=3.0.0",
+    "sentence-transformers>=6.0.0",
+    "streamlit>=1.68.0",
+    "python-dotenv>=1.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.0.0",
+    "ipywidgets>=8.1.0",
+    "jupyterlab>=4.4.0",
+    "nbclient>=0.10.0",
+    "nbstripout>=0.8.0",
+    "pytest>=8.4.0",
+    "ruff>=0.14.0",
+]
+
+[tool.uv]
+# This is a collection of notebooks and scripts, not an installable package.
+package = false
+
+[tool.ruff]
+line-length = 100
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks import where the concept is introduced, not at the top.
+"*.ipynb" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
